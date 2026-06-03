@@ -1,39 +1,16 @@
+/* 1. PRIMERÍSIMA LÍNEA: Las fuentes de Google Fonts siempre van arriba del todo */
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Condensed:ital,wght@0,100..900;1,100..900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
+
+/* 2. SEGUNDO: Los estilos base y frameworks */
 @import './base.css';
 @import 'tailwindcss';
-@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
 
-/*(Esto normalmente se usa para centrar el contenido)#app {
-  max-width: 1280px;
+/* 3. TERCERO: Tus estilos globales personalizados */
+#app {
+  /* Si dejas este max-width, tu web nunca se abrirá a pantalla completa 
+     y el footer se cortará a los lados en pantallas grandes. 
+     Para un portafolio de música artística, es mejor quitarlo o comentarlo: */
+  /* max-width: 1280px; */
   margin: 0 auto;
-  padding: 2rem;
-  font-weight: normal;
+  font-family: 'Roboto', sans-serif;
 }
-
-/* Venía por defecto en Ve
-,
-.green {
-  text-decoration: none;
-  color: hsla(160, 100%, 37%, 1);
-  transition: 0.4s;
-  padding: 3px;
-}
- 
-@media (hover: hover) {
-  a:hover {
-    background-color: hsla(160, 100%, 37%, 0.2);
-  }
-}
-
-@media (min-width: 1024px) {
-  body {
-    display: flex;
-    place-items: center;
-  }
-
-  #app {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    padding: 0 2rem;
-  }
-}
-*/
