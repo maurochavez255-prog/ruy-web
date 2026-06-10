@@ -34,3 +34,10 @@ a {
   color: inherit;
   text-decoration: none;
 }
+
+h1 {
+  font-family: 'Staatliches', sans-serif;
+  /* Al ser una tipografía tipo "display" (gruesa y compacta), 
+       suele lucir mejor con un tracking o espaciado de letras un poco más abierto */
+  letter-spacing: 3px;
+}
