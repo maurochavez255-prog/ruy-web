@@ -1,6 +1,6 @@
 /* 1. PRIMERÍSIMA LÍNEA: Las fuentes de Google Fonts siempre van arriba del todo */
-@import url('https://fonts.googleapis.com/css2?family=Roboto+Condensed:ital,wght@0,100..900;1,100..900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Staatliches&display=swap');
+/* @import url('https://fonts.googleapis.com/css2?family=Roboto+Condensed:ital,wght@0,100..900;1,100..900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap'); */
+/* @import url('https://fonts.googleapis.com/css2?family=Staatliches&display=swap'); */
 /* 2. SEGUNDO: Los estilos base y frameworks */
 @import './base.css';
 @import 'tailwindcss';
