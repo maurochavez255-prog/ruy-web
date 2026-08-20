@@ -39,7 +39,7 @@ const handleClick = (e: MouseEvent) => {
         <section class="article-card">
             <!-- Concatenamos la ruta de la foto con el dato del objeto -->
             <div class="image-container">
-                <img :src="'/photos/' + article.image" :alt="article.title" class="article-image" />
+                <img :src="article.image" :alt="article.title" class="article-image" />
                 <div class="hover-overlay">
                     <img src="../assets/link.svg" alt="Link" class="link-icon" />
                 </div>
