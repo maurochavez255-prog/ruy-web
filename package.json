@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "run-p type-check \"build-only {@}\" --",
     "preview": "vite preview",
-    "deploy": "npm run build && gh-pages -d dist -o ruy_repo",
+    "deploy": "npm run build && gh-pages -d dist -t -o ruy_repo",
     "test:unit": "vitest",
     "build-only": "vite build",
     "type-check": "vue-tsc --build",
