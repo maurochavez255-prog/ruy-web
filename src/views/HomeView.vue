@@ -249,7 +249,7 @@
         </strong></p>
 
       <div class="resume-accion">
-        <a href="Bio#vida" class="btn-see-more">See More</a>
+        <router-link to="/Bio#vida" class="btn-see-more">See More</router-link>
       </div>
 
 

@@ -9,6 +9,9 @@ import { ref, onMounted } from 'vue'
 import heroDesktop from '@/assets/W.hero.webp'
 import heroMobile from '@/assets/W.mobilehero.webp'
 import simbolo from '@/assets/simbolito.svg'
+import video1Thumb from '@/assets/video1-thumb.jpg'
+import video2Thumb from '@/assets/video2-thumb.jpg'
+import video3Thumb from '@/assets/video3-thumb.jpg'
 
 import texturaIzq from '@/assets/texture-left3x.webp'
 import texturaDer from '@/assets/texture-right3x.webp'
@@ -19,17 +22,17 @@ import texturaDer from '@/assets/texture-right3x.webp'
 const videoReferences = ref([
     {
         title: "La Comparsa",
-        image: "/src/assets/video1-thumb.jpg",
+        image: video1Thumb,
         url: "https://www.youtube.com/watch?v=OmCU0cB-_ys",
     },
     {
         title: "Blue de Marieta",
-        image: "/src/assets/video2-thumb.jpg",
+        image: video2Thumb,
         url: "https://www.youtube.com/watch?v=FYwya07xJcg",
     },
     {
         title: "La Viña del Señor",
-        image: "/src/assets/video3-thumb.jpg",
+        image: video3Thumb,
         url: "https://www.youtube.com/watch?v=c81gghp2Gfc"
     }
 ]);
