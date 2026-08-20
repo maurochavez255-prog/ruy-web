@@ -11,9 +11,12 @@ const app = createApp(App)
 app.use(createPinia())
 
 // Lógica para capturar la ruta del 404.html
-const p = new URLSearchParams(window.location.search).get('p')
+const queryParams = new URLSearchParams(window.location.search)
+const p = queryParams.get('p')
 if (p) {
-  router.replace(p)
+  // Decodifica la ruta y reemplaza el operador de escape si lo hubiera
+  const decodedPath = p.replace(/~and~/g, '&')
+  router.replace(decodedPath)
 }
 
 app.use(router)
