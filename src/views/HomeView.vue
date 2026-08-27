@@ -747,11 +747,11 @@
   display: inline-block;
   color: #330833;
   font-family: 'Roboto', sans-serif;
-  font-weight: 500;
+  font-weight: 600;
   font-size: 1.8rem;
 
   /* Un poco más grande para escritorio */
-  letter-spacing: 1;
+  letter-spacing: 1.5px;
   line-height: 1rem;
   text-transform: uppercase;
   z-index: 10;

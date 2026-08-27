@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cerito Cruz - Tic Tac Toe</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #fff;
+    overflow: hidden;
+  }
+
+  h1 {
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+    text-shadow: 0 0 20px rgba(255,255,255,0.3);
+    letter-spacing: 2px;
+  }
+
+  #status {
+    font-size: 1.2rem;
+    margin-bottom: 1.5rem;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #ccc;
+    transition: color 0.3s;
+  }
+
+  #status.ganaste { color: #4ade80; text-shadow: 0 0 15px #4ade80; }
+  #status.perdiste { color: #f87171; text-shadow: 0 0 15px #f87171; }
+  #status.empate { color: #facc15; text-shadow: 0 0 15px #facc15; }
+
+  #board {
+    display: grid;
+    grid-template-columns: repeat(3, 120px);
+    grid-template-rows: repeat(3, 120px);
+    gap: 10px;
+    perspective: 600px;
+  }
+
+  .cell {
+    width: 120px;
+    height: 120px;
+    background: rgba(255,255,255,0.05);
+    border: 2px solid rgba(255,255,255,0.15);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    font-weight: 900;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    user-select: none;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cell::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at center, rgba(255,255,255,0.1) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .cell:hover:not(.taken)::before { opacity: 1; }
+
+  .cell:hover:not(.taken) {
+    transform: scale(1.05);
+    border-color: rgba(255,255,255,0.4);
+    box-shadow: 0 0 25px rgba(255,255,255,0.1);
+  }
+
+  .cell.taken { cursor: default; }
+
+  .cell .x {
+    color: #60a5fa;
+    text-shadow: 0 0 20px #60a5fa, 0 0 40px #3b82f6;
+    animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .cell .o {
+    color: #f87171;
+    text-shadow: 0 0 20px #f87171, 0 0 40px #ef4444;
+    animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .cell.win-cell {
+    animation: winPulse 0.6s ease infinite alternate;
+    border-color: #4ade80;
+    box-shadow: 0 0 30px rgba(74, 222, 128, 0.4);
+    z-index: 10;
+  }
+
+  .cell.win-cell .x {
+    animation: winGlow 0.8s ease infinite alternate;
+  }
+
+  .cell.win-cell .o {
+    animation: winGlow 0.8s ease infinite alternate;
+  }
+
+  @keyframes winGlow {
+    0% { text-shadow: 0 0 20px currentColor, 0 0 40px currentColor; filter: brightness(1); }
+    100% { text-shadow: 0 0 40px currentColor, 0 0 80px currentColor, 0 0 120px currentColor; filter: brightness(1.4); }
+  }
+
+  .cell.explode {
+    animation: explodeAnim 0.8s forwards;
+    pointer-events: none;
+  }
+
+  @keyframes explodeAnim {
+    0% { transform: scale(1); opacity: 1; filter: brightness(1); }
+    15% { transform: scale(1.3); filter: brightness(3); border-color: #fff; box-shadow: 0 0 50px #fff; }
+    100% { transform: var(--fly) rotate(var(--rot)); opacity: 0; filter: brightness(0); }
+  }
+
+  .flash-overlay {
+    position: fixed;
+    inset: 0;
+    background: #fff;
+    z-index: 1000;
+    pointer-events: none;
+    animation: flashAnim 0.6s forwards;
+  }
+
+  @keyframes flashAnim {
+    0% { opacity: 0.8; }
+    100% { opacity: 0; }
+  }
+
+  .shockwave {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 3px solid rgba(255,255,255,0.6);
+    transform: translate(-50%, -50%);
+    z-index: 999;
+    pointer-events: none;
+    animation: shockwaveAnim 0.8s forwards;
+  }
+
+  @keyframes shockwaveAnim {
+    0% { width: 10px; height: 10px; opacity: 1; }
+    100% { width: 120vmax; height: 120vmax; opacity: 0; }
+  }
+
+  .fire-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 997;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .flame {
+    position: absolute;
+    bottom: 0;
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    mix-blend-mode: screen;
+    animation: flameRise var(--dur) ease-out forwards;
+    opacity: 0;
+  }
+
+  @keyframes flameRise {
+    0% { transform: translateY(0) scale(1) scaleX(1); opacity: 0.9; }
+    30% { opacity: 1; }
+    60% { opacity: 0.7; }
+    100% { transform: translateY(var(--rise)) scale(0.3) scaleX(0.5); opacity: 0; }
+  }
+
+  .ember {
+    position: absolute;
+    border-radius: 50%;
+    animation: emberFly var(--dur) ease-out forwards;
+    opacity: 0;
+  }
+
+  @keyframes emberFly {
+    0% { transform: translate(0, 0) scale(1); opacity: 1; }
+    100% { transform: translate(var(--ex), var(--ey)) scale(0); opacity: 0; }
+  }
+
+  .smoke {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(80,80,80,0.6) 0%, transparent 70%);
+    animation: smokeRise var(--dur) ease-out forwards;
+    opacity: 0;
+  }
+
+  @keyframes smokeRise {
+    0% { transform: translateY(0) scale(1); opacity: 0.5; }
+    50% { opacity: 0.3; }
+    100% { transform: translateY(var(--rise)) scale(3); opacity: 0; }
+  }
+
+  .fire-ring {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 996;
+    animation: fireRingExpand 1s ease-out forwards;
+  }
+
+  @keyframes fireRingExpand {
+    0% { width: 20px; height: 20px; opacity: 1; box-shadow: 0 0 30px 15px #ff6600, 0 0 60px 30px #ff3300, 0 0 100px 50px #ff0000; }
+    50% { opacity: 0.7; }
+    100% { width: 80vmax; height: 80vmax; opacity: 0; box-shadow: 0 0 10px 5px #ff6600, 0 0 20px 10px #ff3300; }
+  }
+
+  .debris {
+    position: fixed;
+    z-index: 998;
+    pointer-events: none;
+    border-radius: 3px;
+    animation: debrisFly 1s forwards;
+  }
+
+  @keyframes debrisFly {
+    0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--drot)) scale(0.2); }
+  }
+
+  @keyframes popIn {
+    0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+
+  @keyframes winPulse {
+    0% { transform: scale(1); }
+    100% { transform: scale(1.08); }
+  }
+
+  #scoreboard {
+    margin-top: 2rem;
+    display: flex;
+    gap: 2rem;
+    font-size: 1rem;
+  }
+
+  .score-item {
+    text-align: center;
+    padding: 0.8rem 1.5rem;
+    background: rgba(255,255,255,0.05);
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .score-item .label { font-size: 0.8rem; color: #999; margin-bottom: 4px; }
+  .score-item .value { font-size: 1.8rem; font-weight: 700; }
+  .score-item.tu .value { color: #60a5fa; }
+  .score-item.ia .value { color: #f87171; }
+  .score-item.emp .value { color: #facc15; }
+
+  #restart {
+    margin-top: 1.5rem;
+    padding: 12px 36px;
+    font-size: 1rem;
+    font-weight: 600;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-radius: 50px;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+    transition: all 0.3s;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  #restart:hover {
+    background: rgba(255,255,255,0.1);
+    border-color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(255,255,255,0.15);
+  }
+
+  .particles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  .particle {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: rgba(255,255,255,0.3);
+    border-radius: 50%;
+    animation: float linear infinite;
+  }
+
+  @keyframes float {
+    0% { transform: translateY(100vh) scale(0); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+
+<h1>Cerito Cruz</h1>
+<div id="status">Tu turno (X)</div>
+
+<div id="board">
+  <div class="cell" data-index="0"></div>
+  <div class="cell" data-index="1"></div>
+  <div class="cell" data-index="2"></div>
+  <div class="cell" data-index="3"></div>
+  <div class="cell" data-index="4"></div>
+  <div class="cell" data-index="5"></div>
+  <div class="cell" data-index="6"></div>
+  <div class="cell" data-index="7"></div>
+  <div class="cell" data-index="8"></div>
+</div>
+
+<div id="scoreboard">
+  <div class="score-item tu"><div class="label">Tu</div><div class="value" id="p-score">0</div></div>
+  <div class="score-item emp"><div class="label">Empate</div><div class="value" id="d-score">0</div></div>
+  <div class="score-item ia"><div class="label">IA</div><div class="value" id="a-score">0</div></div>
+</div>
+
+<button id="restart">Reiniciar</button>
+
+<script>
+const board = Array(9).fill(null);
+const cells = document.querySelectorAll('.cell');
+const status = document.getElementById('status');
+const restartBtn = document.getElementById('restart');
+let gameActive = true;
+
+const wins = [
+  [0,1,2],[3,4,5],[6,7,8],
+  [0,3,6],[1,4,7],[2,5,8],
+  [0,4,8],[2,4,6]
+];
+
+const scores = { player: 0, draw: 0, ai: 0 };
+
+function render() {
+  cells.forEach((cell, i) => {
+    cell.innerHTML = '';
+    cell.className = 'cell';
+    if (board[i]) {
+      const span = document.createElement('span');
+      span.textContent = board[i];
+      span.className = board[i] === 'X' ? 'x' : 'o';
+      cell.appendChild(span);
+      cell.classList.add('taken');
+    }
+  });
+}
+
+function checkWin(p) {
+  return wins.find(c => c.every(i => board[i] === p));
+}
+
+function checkDraw() {
+  return board.every(v => v !== null);
+}
+
+function minimax(b, depth, isMax) {
+  const aiWin = checkWin.call(null, 'O');
+  const huWin = checkWin.call(null, 'X');
+  if (aiWin) return 10 - depth;
+  if (huWin) return depth - 10;
+  if (checkDraw()) return 0;
+
+  if (isMax) {
+    let best = -Infinity;
+    for (let i = 0; i < 9; i++) {
+      if (!b[i]) {
+        b[i] = 'O';
+        best = Math.max(best, minimax(b, depth + 1, false));
+        b[i] = null;
+      }
+    }
+    return best;
+  } else {
+    let best = Infinity;
+    for (let i = 0; i < 9; i++) {
+      if (!b[i]) {
+        b[i] = 'X';
+        best = Math.min(best, minimax(b, depth + 1, true));
+        b[i] = null;
+      }
+    }
+    return best;
+  }
+}
+
+function aiMove() {
+  let bestScore = -Infinity;
+  let bestIdx = 4;
+  for (let i = 0; i < 9; i++) {
+    if (!board[i]) {
+      board[i] = 'O';
+      const score = minimax(board, 0, false);
+      board[i] = null;
+      if (score > bestScore) { bestScore = score; bestIdx = i; }
+    }
+  }
+  return bestIdx;
+}
+
+function highlightWin(line) {
+  line.forEach(i => cells[i].classList.add('win-cell'));
+}
+
+function explodeBoard(winLine) {
+  gameActive = false;
+
+  // Flash blanco
+  const flash = document.createElement('div');
+  flash.className = 'flash-overlay';
+  document.body.appendChild(flash);
+  setTimeout(() => flash.remove(), 700);
+
+  // Onda expansiva
+  const wave = document.createElement('div');
+  wave.className = 'shockwave';
+  document.body.appendChild(wave);
+  setTimeout(() => wave.remove(), 900);
+
+  // === CAPA DE FUEGO ===
+  const fireLayer = document.createElement('div');
+  fireLayer.className = 'fire-layer';
+  document.body.appendChild(fireLayer);
+
+  // Llamas
+  const fireColors = ['#ff4500','#ff6600','#ff8c00','#ffcc00','#ff3300','#ff0000','#ffaa00'];
+  for (let i = 0; i < 50; i++) {
+    const f = document.createElement('div');
+    f.className = 'flame';
+    const w = 20 + Math.random() * 80;
+    const h = 40 + Math.random() * 120;
+    f.style.width = w + 'px';
+    f.style.height = h + 'px';
+    f.style.left = (10 + Math.random() * 80) + '%';
+    f.style.bottom = (Math.random() * 20) + '%';
+    f.style.background = `radial-gradient(ellipse at bottom, ${fireColors[i % fireColors.length]} 0%, ${fireColors[(i+2) % fireColors.length]}88 40%, transparent 70%)`;
+    f.style.setProperty('--dur', (0.6 + Math.random() * 0.8) + 's');
+    f.style.setProperty('--rise', (-100 - Math.random() * 300) + 'px');
+    f.style.animationDelay = (Math.random() * 0.3) + 's';
+    f.style.filter = `blur(${1 + Math.random() * 3}px)`;
+    fireLayer.appendChild(f);
+  }
+
+  // Brasas / chispas
+  for (let i = 0; i < 60; i++) {
+    const e = document.createElement('div');
+    e.className = 'ember';
+    const size = 2 + Math.random() * 5;
+    e.style.width = size + 'px';
+    e.style.height = size + 'px';
+    e.style.left = (20 + Math.random() * 60) + '%';
+    e.style.top = (20 + Math.random() * 60) + '%';
+    e.style.background = fireColors[Math.floor(Math.random() * fireColors.length)];
+    e.style.boxShadow = `0 0 ${size * 2}px ${e.style.background}`;
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 80 + Math.random() * 300;
+    e.style.setProperty('--ex', Math.cos(angle) * dist + 'px');
+    e.style.setProperty('--ey', (Math.sin(angle) * dist - 100) + 'px');
+    e.style.setProperty('--dur', (0.5 + Math.random() * 0.7) + 's');
+    e.style.animationDelay = (Math.random() * 0.2) + 's';
+    fireLayer.appendChild(e);
+  }
+
+  // Humo
+  for (let i = 0; i < 15; i++) {
+    const s = document.createElement('div');
+    s.className = 'smoke';
+    const size = 60 + Math.random() * 120;
+    s.style.width = size + 'px';
+    s.style.height = size + 'px';
+    s.style.left = (20 + Math.random() * 60) + '%';
+    s.style.top = (30 + Math.random() * 40) + '%';
+    s.style.setProperty('--dur', (1 + Math.random() * 1) + 's');
+    s.style.setProperty('--rise', (-150 - Math.random() * 200) + 'px');
+    s.style.animationDelay = (0.3 + Math.random() * 0.4) + 's';
+    fireLayer.appendChild(s);
+  }
+
+  setTimeout(() => fireLayer.remove(), 2500);
+
+  // Anillos de fuego
+  for (let i = 0; i < 3; i++) {
+    const ring = document.createElement('div');
+    ring.className = 'fire-ring';
+    ring.style.animationDelay = (i * 0.1) + 's';
+    document.body.appendChild(ring);
+    setTimeout(() => ring.remove(), 1200);
+  }
+
+  // === ESCOMBROS ===
+  for (let i = 0; i < 30; i++) {
+    const d = document.createElement('div');
+    d.className = 'debris';
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 150 + Math.random() * 400;
+    d.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+    d.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+    d.style.setProperty('--drot', (Math.random() * 720 - 360) + 'deg');
+    d.style.left = '50%';
+    d.style.top = '50%';
+    d.style.width = (4 + Math.random() * 12) + 'px';
+    d.style.height = (4 + Math.random() * 12) + 'px';
+    const colors = ['#ff4500','#ff6600','#ffcc00','#fff','#60a5fa','#f87171'];
+    d.style.background = colors[Math.floor(Math.random() * colors.length)];
+    d.style.boxShadow = `0 0 6px ${d.style.background}`;
+    d.style.animationDelay = (Math.random() * 0.15) + 's';
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 1200);
+  }
+
+  // === CELDAS ===
+  const directions = [
+    'translateX(-200vw) translateY(-150vh)', 'translateX(200vw) translateY(-100vh)',
+    'translateX(150vw) translateY(200vh)', 'translateX(-180vw) translateY(180vh)',
+    'translateX(0) translateY(-300vh)', 'translateX(300vw) translateY(0)',
+    'translateX(0) translateY(300vh)', 'translateX(-300vw) translateY(0)',
+    'translateX(100vw) translateY(-200vh)'
+  ];
+
+  cells.forEach((cell, i) => {
+    const delay = Math.random() * 200;
+    cell.style.transitionDelay = delay + 'ms';
+
+    if (winLine.includes(i)) {
+      setTimeout(() => {
+        cell.classList.add('win-cell');
+        cell.style.transitionDelay = '0ms';
+      }, 300);
+    } else {
+      const dir = directions[i];
+      const rot = (Math.random() * 540 - 270);
+      cell.style.setProperty('--fly', dir);
+      cell.style.setProperty('--rot', rot + 'deg');
+      cell.style.animationDelay = delay + 'ms';
+      cell.classList.add('explode');
+    }
+  });
+}
+
+function endGame(msg, type) {
+  status.textContent = msg;
+  status.className = type;
+  if (type === 'ganaste') { scores.player++; document.getElementById('p-score').textContent = scores.player; }
+  else if (type === 'perdiste') { scores.ai++; document.getElementById('a-score').textContent = scores.ai; }
+  else { scores.draw++; document.getElementById('d-score').textContent = scores.draw; }
+}
+
+function playerTurn(e) {
+  const idx = +e.target.closest('.cell')?.dataset.index;
+  if (!gameActive || board[idx]) return;
+
+  board[idx] = 'X';
+  render();
+
+  const pw = checkWin('X');
+  if (pw) { endGame('Ganaste!', 'ganaste'); explodeBoard(pw); return; }
+  if (checkDraw()) { endGame('Empate!', 'empate'); return; }
+
+  status.textContent = 'IA pensando...';
+  status.className = '';
+
+  setTimeout(() => {
+    board[aiMove()] = 'O';
+    render();
+
+    const aw = checkWin('O');
+    if (aw) { endGame('IA gana!', 'perdiste'); explodeBoard(aw); return; }
+    if (checkDraw()) { endGame('Empate!', 'empate'); return; }
+
+    status.textContent = 'Tu turno (X)';
+    status.className = '';
+  }, 400);
+}
+
+function reset() {
+  board.fill(null);
+  gameActive = true;
+  status.textContent = 'Tu turno (X)';
+  status.className = '';
+  cells.forEach(cell => {
+    cell.removeAttribute('style');
+    cell.className = 'cell';
+  });
+  render();
+}
+
+cells.forEach(c => c.addEventListener('click', playerTurn));
+restartBtn.addEventListener('click', reset);
+
+// Partículas de fondo
+const particlesEl = document.getElementById('particles');
+for (let i = 0; i < 30; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  p.style.left = Math.random() * 100 + '%';
+  p.style.animationDuration = (5 + Math.random() * 10) + 's';
+  p.style.animationDelay = Math.random() * 10 + 's';
+  p.style.width = p.style.height = (2 + Math.random() * 4) + 'px';
+  particlesEl.appendChild(p);
+}
+</script>
+</body>
+</html>
