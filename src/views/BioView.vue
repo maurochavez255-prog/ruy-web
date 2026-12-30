@@ -448,7 +448,7 @@ onMounted(() => {
     display: inline-block;
     align-self: center;
     /* Evita que salte a la izquierda en móvil */
-
+    backdrop-filter: blur(6px);
     /* Evita destellos molestos al tocar en dispositivos táctiles */
     -webkit-tap-highlight-color: transparent;
 }
@@ -610,6 +610,8 @@ onMounted(() => {
         margin: 1rem auto 0 auto;
         /* Centra el botón en móvil */
         display: block;
+        backdrop-filter: blur(6px);
+        z-index: 10;
     }
 
     .paragraph {

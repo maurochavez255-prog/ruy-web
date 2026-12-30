@@ -6,7 +6,8 @@
   // ==========================================
   const router = useRouter()
 
-
+  import ConcertsModal from '@/components/ConcertsModal.vue'
+  const isConcertsModalOpen = ref(false)
   import fondoHero from '@/assets/fondo1home@3x.webp'
   import fondoHeroMobile from '@/assets/FotoFondoMovil@2x.webp'
   import fondoHeroTablet from '@/assets/FondoformatoTablet.webp'
@@ -198,8 +199,6 @@
     })
   })
 
-
-
 </script>
 
 
@@ -217,7 +216,15 @@
       '--bg-desktop': `url(${fondoHero})`,
       '--bg-mobile': `url(${fondoHeroMobile})`,
       '--bg-tablet': `url(${fondoHeroTablet})`
+
     }">
+      <!-- a continuación el botón que me muestra los conciertos -->
+      <div class="hero-cta">
+        <button type="button" class="btn-concerts" @click="isConcertsModalOpen = true">
+          Concerts
+        </button>
+      </div>
+
       <canvas ref="canvasRef" class="particles-canvas"></canvas>
       <div class="hero-glow"></div>
       <img :src="imagenRuy" alt="Ruy López-Nussa" class="ruy-img anim-ruy-foto">
@@ -313,6 +320,7 @@
 
 
 
+    <ConcertsModal v-model="isConcertsModalOpen" />
 
   </main>
 </template>
@@ -364,6 +372,9 @@
   overflow: hidden;
   /* Evita que la imagen desbordada cause scroll horizontal */
 }
+
+
+
 
 /* Estilos para nuestro nuevo Canvas */
 .particles-canvas {
@@ -438,7 +449,32 @@
 
 
 
+.hero-cta {
+  position: absolute;
+  left: 90%;
+  bottom: 70%;
+  z-index: 3;
+}
 
+.btn-concerts {
+  font-family: 'Roboto', sans-serif;
+  font-weight: 500;
+  font-size: 1rem;
+  letter-spacing: 0.8px;
+  padding: 12px 30px;
+  border: 2px solid #FFD7F7;
+  background: rgba(51, 8, 51, 0.55);
+  color: #FFD7F7;
+  border-radius: 16px;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: all 0.25s ease;
+}
+
+.btn-concerts:hover {
+  background-color: #FFD7F7;
+  color: #330833;
+}
 
 /* Le damos estilos a la imagen para que sea responsive y no se deforme */
 .ruy-img {
@@ -550,6 +586,7 @@
   font-size: 0.9rem;
   text-decoration: none;
   padding: 10px 28px;
+  backdrop-filter: blur(6px);
   border: 2px solid #FFD7F7;
   color: #FFD7F7;
   border-radius: 16px;
@@ -941,6 +978,12 @@
 
   .resume-texto {
     font-size: 1rem;
+  }
+
+  .hero-cta {
+    left: 35%;
+    bottom: 65%;
+    transform: translateX(-50%);
   }
 
   .ruy-img {
